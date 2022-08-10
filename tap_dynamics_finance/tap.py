@@ -25,7 +25,7 @@ class TapTapDynamicsFinance(Tap):
         th.Property("redirect_uri", th.StringType, required=True),
         th.Property("refresh_token", th.StringType, required=True),
         th.Property("org", th.StringType, required=True),
-        th.Property("expires_in", th.IntegerType),
+        th.Property("expires_in", th.StringType),
         th.Property("start_date", th.DateTimeType),
         th.Property("access_token", th.StringType),
     ).to_dict()

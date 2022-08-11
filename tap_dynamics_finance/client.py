@@ -23,7 +23,7 @@ class TapDynamicsFinanceStream(RESTStream):
     @property
     def url_base(self) -> str:
         """Return the API URL root, configurable via tap settings."""
-        return f"https://{self.config['org']}.operations.dynamics.com/data" 
+        return f"https://{self.config['subdomain']}.operations.dynamics.com/data"
 
     records_jsonpath = "$.value[*]"  # Or override `parse_response`.
     next_page_token_jsonpath = "$.next_page"  # Or override `get_next_page_token`.

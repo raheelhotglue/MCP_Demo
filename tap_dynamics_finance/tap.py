@@ -22,12 +22,10 @@ class TapTapDynamicsFinance(Tap):
     config_jsonschema = th.PropertiesList(
         th.Property("client_id", th.StringType, required=True),
         th.Property("client_secret", th.StringType, required=True),
-        th.Property("redirect_uri", th.StringType, required=True),
         th.Property("refresh_token", th.StringType, required=True),
-        th.Property("org", th.StringType, required=True),
-        th.Property("expires_in", th.StringType),
+        th.Property("redirect_uri", th.StringType),
+        th.Property("subdomain", th.StringType),
         th.Property("start_date", th.DateTimeType),
-        th.Property("access_token", th.StringType),
     ).to_dict()
 
     def discover_streams(self) -> List[Stream]:

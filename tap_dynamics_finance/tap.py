@@ -3,9 +3,8 @@
 from typing import List
 
 from singer_sdk import Stream, Tap
-from singer_sdk import typing as th  # JSON schema typing helpers
+from singer_sdk import typing as th 
 
-# TODO: Import your custom stream types here:
 from tap_dynamics_finance.streams import CustomersStream, ProductsStream
 
 STREAM_TYPES = [

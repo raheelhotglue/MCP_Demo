@@ -2,21 +2,21 @@
 
 from typing import List
 
-from singer_sdk import Tap, Stream
+from singer_sdk import Stream, Tap
 from singer_sdk import typing as th  # JSON schema typing helpers
+
 # TODO: Import your custom stream types here:
-from tap_dynamics_finance.streams import (
-    CustomersStream,
-)
-# TODO: Compile a list of custom stream types here
-#       OR rewrite discover_streams() below with your custom logic.
+from tap_dynamics_finance.streams import CustomersStream, ProductsStream
+
 STREAM_TYPES = [
     CustomersStream,
+    ProductsStream,
 ]
 
 
 class TapTapDynamicsFinance(Tap):
     """TapDynamicsFinance tap class."""
+
     name = "tap-dynamics-finance"
 
     config_jsonschema = th.PropertiesList(
@@ -32,5 +32,6 @@ class TapTapDynamicsFinance(Tap):
         """Return a list of discovered streams."""
         return [stream_class(tap=self) for stream_class in STREAM_TYPES]
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     TapTapDynamicsFinance.cli()

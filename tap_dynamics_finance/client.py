@@ -1,16 +1,13 @@
 """REST client handling, including TapDynamicsFinanceStream base class."""
 
-import requests
 from pathlib import Path
-from typing import Any, Dict, Optional, Union, List, Iterable
+from typing import Any, Dict, Optional
 
+import requests
 from memoization import cached
-
-from singer_sdk.helpers.jsonpath import extract_jsonpath
 from singer_sdk.streams import RESTStream
 
 from tap_dynamics_finance.auth import TapDynamicsFinanceAuthenticator
-
 
 SCHEMAS_DIR = Path(__file__).parent / Path("./schemas")
 
@@ -20,6 +17,7 @@ class TapDynamicsFinanceStream(RESTStream):
 
     _page_size = 50
     offset = 0
+
     @property
     def url_base(self) -> str:
         """Return the API URL root, configurable via tap settings."""
@@ -48,10 +46,10 @@ class TapDynamicsFinanceStream(RESTStream):
         """Return a token for identifying next page or None if no more pages."""
 
         response = response.json()
-        if len(response['value'])==0:
+        if len(response["value"]) == 0:
             return None
-        
-        self.offset = self.offset+self._page_size
+
+        self.offset = self.offset + self._page_size
         return self.offset
 
     def get_url_params(
@@ -61,26 +59,6 @@ class TapDynamicsFinanceStream(RESTStream):
         params: dict = {}
         if next_page_token:
             params["$skip"] = next_page_token
-        
-        params["$format"] = "json"    
+
+        params["$format"] = "json"
         return params
-
-    def prepare_request_payload(
-        self, context: Optional[dict], next_page_token: Optional[Any]
-    ) -> Optional[dict]:
-        """Prepare the data payload for the REST API request.
-
-        By default, no payload will be sent (return None).
-        """
-        # TODO: Delete this method if no payload is required. (Most REST APIs.)
-        return None
-
-    def parse_response(self, response: requests.Response) -> Iterable[dict]:
-        """Parse the response and return an iterator of result rows."""
-        # TODO: Parse response body and return a set of records.
-        yield from extract_jsonpath(self.records_jsonpath, input=response.json())
-
-    def post_process(self, row: dict, context: Optional[dict]) -> dict:
-        """As needed, append or transform raw data to match expected structure."""
-        # TODO: Delete this method if not needed.
-        return row

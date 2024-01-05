@@ -8,6 +8,10 @@ from memoization import cached
 from singer_sdk.streams import RESTStream
 
 from tap_dynamics_finance.auth import TapDynamicsFinanceAuthenticator
+import xmltodict
+from singer_sdk import typing as th
+from backports.cached_property import cached_property
+
 
 SCHEMAS_DIR = Path(__file__).parent / Path("./schemas")
 
@@ -17,6 +21,8 @@ class TapDynamicsFinanceStream(RESTStream):
 
     _page_size = 50
     offset = 0
+    dynamics_metadata = None
+    entity_name = None
 
     @property
     def url_base(self) -> str:
@@ -30,7 +36,8 @@ class TapDynamicsFinanceStream(RESTStream):
     @cached
     def authenticator(self) -> TapDynamicsFinanceAuthenticator:
         """Return a new authenticator object."""
-        return TapDynamicsFinanceAuthenticator.create_for_stream(self)
+        tenant = self.config["tenant"]
+        return TapDynamicsFinanceAuthenticator.create_for_stream(self, tenant)
 
     @property
     def http_headers(self) -> dict:
@@ -57,8 +64,85 @@ class TapDynamicsFinanceStream(RESTStream):
     ) -> Dict[str, Any]:
         """Return a dictionary of values to be used in URL parameterization."""
         params: dict = {}
+        if hasattr(self, "params"):
+            params.update(self.params)
         if next_page_token:
             params["$skip"] = next_page_token
 
         params["$format"] = "json"
         return params
+    
+    @cached_property
+    def all_schemas(self):
+        all_schemas = {}
+        try:
+            for entity in self._tap.dynamics_metadata:
+                all_schemas[entity["@Name"]] = self.generate_schema(
+                    entity["Property"]
+                )
+        except Exception as e:
+            raise Exception(e)
+        return all_schemas
+
+    def get_dynamics_metadata(self):
+        # avoid requesting dynamics metadata on every stream discovery
+        if self.dynamics_metadata:
+            return self.dynamics_metadata
+        else:
+            url = f"{self.url_base}/$metadata"
+            metadata = requests.get(url=url)
+            if metadata.status_code == 200:
+                metadata = xmltodict.parse(metadata.text)
+                self.dynamics_metadata = metadata["edmx:Edmx"]["edmx:DataServices"][
+                    "Schema"
+                ][0]["EntityType"]
+            return self.dynamics_metadata
+
+    def generate_schema(self, metadata):
+        properties = []
+
+        if isinstance(metadata, dict):
+            metadata = [metadata]
+        for field in metadata:
+            field_name = field["@Name"]
+            field_type = None
+
+            if "@Type" in field:
+                field_type = field["@Type"].split(".")[
+                    -1
+                ]  # Extracting the type without "Edm."
+
+            # Handling different data types
+            if field_type == "Guid":
+                data_type = th.StringType
+            elif field_type == "String":
+                data_type = th.StringType
+            elif field_type == "Stream":
+                data_type = (
+                    th.StringType
+                )  # Assuming Stream is mapped to string for simplicity
+            elif field_type in ["Int32", "Decimal", "Int64"]:
+                data_type = th.NumberType
+            elif field_type == "DateTimeOffset":
+                data_type = th.DateTimeType
+            elif field_type == "Boolean":
+                data_type = th.BooleanType
+            else:
+                data_type = (
+                    th.StringType
+                )  # Default to string if type is unknown or not handled
+
+            # Creating property in the Singer schema for the field
+            _property = th.Property(field_name, data_type)
+            properties.append(_property)
+
+        if len(properties) > 0:
+            return th.PropertiesList(*properties).to_dict()
+        else:
+            raise Exception(f"Unable to prepare schema for stream {self.name}")
+
+    @cached_property
+    def schema(self) -> dict:
+        all_schema = self.all_schemas
+        if self.entity_name in all_schema:
+            return all_schema[self.entity_name]

@@ -13,15 +13,22 @@ class TapDynamicsFinanceAuthenticator(OAuthAuthenticator, metaclass=SingletonMet
     @property
     def oauth_request_body(self) -> dict:
         """Define the OAuth request body for the TapDynamicsFinance API."""
-        # TODO: Define the request body needed for the API.
-        return {
-            # 'resource': 'https://login.microsoftonline.com/common/oauth2/token',
-            "client_id": self.config["client_id"],
-            "client_secret": self.config["client_secret"],
-            "redirect_uri": self.config["redirect_uri"],
-            "refresh_token": self.config["refresh_token"],
-            "grant_type": "refresh_token",
-        }
+        if self.config.get("refresh_token"):
+            return {
+                # 'resource': 'https://login.microsoftonline.com/common/oauth2/token',
+                "client_id": self.config["client_id"],
+                "client_secret": self.config["client_secret"],
+                "redirect_uri": self.config["redirect_uri"],
+                "refresh_token": self.config["refresh_token"],
+                "grant_type": "refresh_token",
+            }
+        else:
+            return {
+                "client_id": self.config["client_id"],
+                "client_secret": self.config["client_secret"],
+                "grant_type": "client_credentials",
+                "resource": f"https://{self.config['subdomain']}.operations.dynamics.com",
+            }
 
     def is_token_valid(self) -> bool:
         """Check if token is valid.
@@ -40,8 +47,14 @@ class TapDynamicsFinanceAuthenticator(OAuthAuthenticator, metaclass=SingletonMet
         return False
 
     @classmethod
-    def create_for_stream(cls, stream) -> "TapDynamicsFinanceAuthenticator":
+    def create_for_stream(
+        cls, stream, tenant=None
+    ) -> "TapDynamicsFinanceAuthenticator":
+        if tenant:
+            auth_endpoint = f"https://login.microsoftonline.com/{tenant}/oauth2/token"
+        else:
+            auth_endpoint = "https://login.microsoftonline.com/common/oauth2/token"
         return cls(
             stream=stream,
-            auth_endpoint="https://login.microsoftonline.com/common/oauth2/token",
+            auth_endpoint=auth_endpoint,
         )

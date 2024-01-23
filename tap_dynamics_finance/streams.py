@@ -45,10 +45,10 @@ class DepartmentStream(TapDynamicsFinanceStream):
     entity_name = "Department"
 
 
-class AccountsStream(TapDynamicsFinanceStream):
+class ChartOfAccountsStream(TapDynamicsFinanceStream):
     """Define custom stream."""
 
-    name = "accounts"
+    name = "chart_of_accounts"
     path = "/ChartOfAccounts"
     primary_keys = ["ChartOfAccounts"]
     replication_key = None
@@ -93,3 +93,13 @@ class CompaniesStream(TapDynamicsFinanceStream):
     primary_keys = ["DataArea"]
     replication_key = None
     entity_name = "Company"
+
+
+class AccountsStream(TapDynamicsFinanceStream):
+    """Define custom stream."""
+
+    name = "accounts"
+    path = "/MainAccountBiEntities"
+    primary_keys = ["MainAccountId", "LedgerChartOfAccounts"]
+    replication_key = "SysModifiedDateTime"
+    entity_name = "MainAccountBiEntity"

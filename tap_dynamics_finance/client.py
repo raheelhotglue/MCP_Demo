@@ -11,6 +11,7 @@ from tap_dynamics_finance.auth import TapDynamicsFinanceAuthenticator
 import xmltodict
 from singer_sdk import typing as th
 from backports.cached_property import cached_property
+from pendulum import parse
 
 
 SCHEMAS_DIR = Path(__file__).parent / Path("./schemas")
@@ -58,16 +59,28 @@ class TapDynamicsFinanceStream(RESTStream):
 
         self.offset = self.offset + self._page_size
         return self.offset
+    
+    def get_starting_time(self, context):
+        start_date = self.config.get("start_date")
+        if start_date:
+            start_date = parse(self.config.get("start_date"))
+        rep_key = self.get_starting_timestamp(context)
+        return rep_key or start_date
 
     def get_url_params(
         self, context: Optional[dict], next_page_token: Optional[Any]
     ) -> Dict[str, Any]:
         """Return a dictionary of values to be used in URL parameterization."""
         params: dict = {}
+        params["cross-company"] = True
         if hasattr(self, "params"):
             params.update(self.params)
         if next_page_token:
             params["$skip"] = next_page_token
+        start_date = self.get_starting_time(context)
+        if self.replication_key and start_date:
+            start_date = start_date.strftime('%Y-%m-%dT%H:%M:%SZ')
+            params["$filter"] = f"{self.replication_key} ge {start_date}"
 
         params["$format"] = "json"
         return params

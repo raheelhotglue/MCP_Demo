@@ -103,3 +103,13 @@ class AccountsStream(TapDynamicsFinanceStream):
     primary_keys = ["MainAccountId", "LedgerChartOfAccounts"]
     replication_key = "SysModifiedDateTime"
     entity_name = "MainAccountBiEntity"
+
+
+class EcoResCategoriesStream(TapDynamicsFinanceStream):
+    """Define custom stream."""
+
+    name = "eco_res_categories"
+    path = "/EcoResCategoryBiEntities"
+    primary_keys = ["Name", "CategoryHierarchy"]
+    replication_key = "SysModifiedDateTime"
+    entity_name = "EcoResCategoryBiEntity"

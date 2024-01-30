@@ -18,7 +18,8 @@ from tap_dynamics_finance.streams import (
     VendorInvoiceLinesStream,
     CompaniesStream,
     ProductsV2Stream,
-    ChartOfAccountsStream
+    ChartOfAccountsStream,
+    EcoResCategoriesStream
 )
 
 
@@ -32,7 +33,8 @@ STREAM_TYPES = [
     VendorInvoiceHeadersStream,
     CompaniesStream,
     ProductsV2Stream,
-    ChartOfAccountsStream
+    ChartOfAccountsStream,
+    EcoResCategoriesStream
 ]
 
 

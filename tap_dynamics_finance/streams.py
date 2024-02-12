@@ -10,9 +10,9 @@ class CustomersStream(TapDynamicsFinanceStream):
 
     name = "customers"
     path = "/CustomersV3"
-    primary_keys = ["PartyNumber"]
+    primary_keys = ["CustomerAccount", "dataAreaId"]
     replication_key = None
-    entity_name = "Customer"
+    entity_name = "CustomerV3"
 
 
 class ProductsStream(TapDynamicsFinanceStream):

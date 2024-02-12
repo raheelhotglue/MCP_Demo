@@ -57,7 +57,7 @@ class TapDynamicsFinanceStream(RESTStream):
         if len(response["value"]) == 0:
             return None
 
-        self.offset = self.offset + self._page_size
+        self.offset = self.offset + len(response["value"])
         return self.offset
     
     def get_starting_time(self, context):

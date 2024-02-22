@@ -113,3 +113,13 @@ class EcoResCategoriesStream(TapDynamicsFinanceStream):
     primary_keys = ["Name", "CategoryHierarchy"]
     replication_key = "SysModifiedDateTime"
     entity_name = "EcoResCategoryBiEntity"
+
+
+class TaxTransBiEntitiesStream(TapDynamicsFinanceStream):
+    """Define custom stream."""
+
+    name = "tax_entities"
+    path = "/TaxTransBiEntities"
+    primary_keys = ["SourceKey", "dataAreaId"]
+    replication_key = "SysModifiedDateTime"
+    entity_name = "TaxTransBiEntity"

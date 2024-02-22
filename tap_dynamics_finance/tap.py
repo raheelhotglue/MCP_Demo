@@ -19,7 +19,8 @@ from tap_dynamics_finance.streams import (
     CompaniesStream,
     ProductsV2Stream,
     ChartOfAccountsStream,
-    EcoResCategoriesStream
+    EcoResCategoriesStream,
+    TaxTransBiEntitiesStream
 )
 
 
@@ -34,7 +35,8 @@ STREAM_TYPES = [
     CompaniesStream,
     ProductsV2Stream,
     ChartOfAccountsStream,
-    EcoResCategoriesStream
+    EcoResCategoriesStream,
+    TaxTransBiEntitiesStream
 ]
 
 
@@ -51,6 +53,7 @@ class TapTapDynamicsFinance(Tap):
         th.Property("redirect_uri", th.StringType),
         th.Property("subdomain", th.StringType),
         th.Property("start_date", th.DateTimeType),
+        th.Property("company", th.StringType, required=True),
     ).to_dict()
 
     def get_dynamics_metadata(self):

@@ -73,15 +73,21 @@ class TapDynamicsFinanceStream(RESTStream):
         """Return a dictionary of values to be used in URL parameterization."""
         params: dict = {}
         params["cross-company"] = True
+        company = self.config.get("company")
         if hasattr(self, "params"):
             params.update(self.params)
         if next_page_token:
             params["$skip"] = next_page_token
+        if company:
+            params["$filter"] = f"dataAreaId eq '{company}'"
         start_date = self.get_starting_time(context)
         if self.replication_key and start_date:
             start_date = start_date.strftime('%Y-%m-%dT%H:%M:%SZ')
-            params["$filter"] = f"{self.replication_key} ge {start_date}"
-
+            date_filter = f"{self.replication_key} ge {start_date}"
+            if params.get("$filter"):
+                params["$filter"] = f"{params.get('$filter')} and {date_filter}"
+            else:
+                params["$filter"] = date_filter
         params["$format"] = "json"
         return params
     

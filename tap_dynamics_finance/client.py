@@ -78,7 +78,7 @@ class TapDynamicsFinanceStream(RESTStream):
             params.update(self.params)
         if next_page_token:
             params["$skip"] = next_page_token
-        if company:
+        if company and "dataAreaId" in self.primary_keys:
             params["$filter"] = f"dataAreaId eq '{company}'"
         start_date = self.get_starting_time(context)
         if self.replication_key and start_date:

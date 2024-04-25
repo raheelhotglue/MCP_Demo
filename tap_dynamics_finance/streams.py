@@ -123,3 +123,14 @@ class TaxTransBiEntitiesStream(TapDynamicsFinanceStream):
     primary_keys = ["SourceKey", "dataAreaId"]
     replication_key = "SysModifiedDateTime"
     entity_name = "TaxTransBiEntity"
+
+
+class TaxTransBiEntitiesStream(TapDynamicsFinanceStream):
+    """Define custom stream."""
+
+    name = "vendor_transactions_entities"
+    path = "/PUZVendTransTableEntity"
+    primary_keys = ["PUZVendTransRecId", "Voucher", "AccountNum", "dataAreaId"]
+    replication_key = "LastSettleDate"
+    entity_name = "PUZVendTransTableEntity"
+

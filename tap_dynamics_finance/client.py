@@ -83,7 +83,7 @@ class TapDynamicsFinanceStream(RESTStream):
         start_date = self.get_starting_time(context)
         if self.replication_key and start_date:
             start_date = start_date.strftime('%Y-%m-%dT%H:%M:%SZ')
-            date_filter = f"{self.replication_key} ge {start_date}"
+            date_filter = f"{self.replication_key} gt {start_date}"
             if params.get("$filter"):
                 params["$filter"] = f"{params.get('$filter')} and {date_filter}"
             else:

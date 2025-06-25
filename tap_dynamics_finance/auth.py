@@ -1,7 +1,12 @@
 """TapDynamicsFinance Authentication."""
 
 
+import backoff
+import requests
+
 from singer import utils
+from singer_sdk.helpers._util import utc_now
+from singer_sdk.exceptions import RetriableAPIError
 from singer_sdk.authenticators import OAuthAuthenticator, SingletonMeta
 
 
@@ -58,3 +63,36 @@ class TapDynamicsFinanceAuthenticator(OAuthAuthenticator, metaclass=SingletonMet
             stream=stream,
             auth_endpoint=auth_endpoint,
         )
+
+    @backoff.on_exception(
+        backoff.expo,
+        (RetriableAPIError, requests.exceptions.RequestException),
+        max_tries=3,
+        factor=2,
+    )
+    def update_access_token(self) -> None:
+        """Update `access_token` along with: `last_refreshed` and `expires_in`.
+
+        Raises:
+            RuntimeError: When OAuth login fails.
+        """
+        request_time = utc_now()
+        auth_request_payload = self.oauth_request_payload
+        token_response = requests.post(self.auth_endpoint, data=auth_request_payload)
+        try:
+            token_response.raise_for_status()
+            self.logger.info("OAuth authorization attempt was successful.")
+        except Exception as ex:
+            raise RetriableAPIError(
+                f"Failed OAuth login, response was '{token_response.json()}'. {ex}"
+            )
+        token_json = token_response.json()
+        self.access_token = token_json["access_token"]
+        self.expires_in = token_json.get("expires_in", self._default_expiration)
+        if self.expires_in is None:
+            self.logger.debug(
+                "No expires_in received in OAuth response and no "
+                "default_expiration set. Token will be treated as if it never "
+                "expires."
+            )
+        self.last_refreshed = request_time

@@ -2,10 +2,13 @@
 
 from typing import List
 
+import backoff
 from singer_sdk import Stream, Tap
 from singer_sdk import typing as th
 import requests
 import xmltodict
+from singer_sdk.exceptions import RetriableAPIError, FatalAPIError
+
 
 
 from tap_dynamics_finance.streams import (
@@ -55,7 +58,14 @@ class TapTapDynamicsFinance(Tap):
         th.Property("start_date", th.DateTimeType),
         th.Property("company", th.StringType, required=True),
     ).to_dict()
+        
 
+    @backoff.on_exception(
+        backoff.expo,
+        (RetriableAPIError, requests.exceptions.RequestException),
+        max_tries=5,
+        factor=2,
+    )
     def get_dynamics_metadata(self):
         # avoid requesting dynamics metadata on every stream discovery
         if self.dynamics_metadata:
@@ -68,7 +78,13 @@ class TapTapDynamicsFinance(Tap):
                 self.dynamics_metadata = metadata["edmx:Edmx"]["edmx:DataServices"][
                     "Schema"
                 ][0]["EntityType"]
-            return self.dynamics_metadata
+                return self.dynamics_metadata
+            elif metadata.status_code == 429 or 500 <= metadata.status_code < 600:
+                self.logger.info(f"Failed to get dynamics metadata. Response: {metadata.text}, Status Code: {metadata.status_code}. Attempting to retry.")
+                raise RetriableAPIError(f"Failed to get dynamics metadata: {metadata.status_code}", metadata)
+            else:
+                self.logger.info(f"Failed to get dynamics metadata. Response: {metadata.text}, Status Code: {metadata.status_code}.")
+                raise FatalAPIError(f"Failed to get dynamics metadata: {metadata.status_code}", metadata)
         
     def discover_streams(self) -> List[Stream]:
         """Return a list of discovered streams."""

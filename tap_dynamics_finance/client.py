@@ -28,7 +28,12 @@ class TapDynamicsFinanceStream(RESTStream):
     @property
     def url_base(self) -> str:
         """Return the API URL root, configurable via tap settings."""
-        return f"https://{self.config['subdomain']}.operations.dynamics.com/data"
+        if self.config.get("base_url"):
+            return f"{self.config['base_url']}/data"
+        elif self.config.get("subdomain"):
+            return f"https://{self.config['subdomain']}.operations.dynamics.com/data"
+        else:
+            raise Exception(f"Either 'base_url' or 'subdomain' should be passed in the config.")
 
     records_jsonpath = "$.value[*]"  # Or override `parse_response`.
     next_page_token_jsonpath = "$.next_page"  # Or override `get_next_page_token`.
@@ -37,7 +42,7 @@ class TapDynamicsFinanceStream(RESTStream):
     @cached
     def authenticator(self) -> TapDynamicsFinanceAuthenticator:
         """Return a new authenticator object."""
-        tenant = self.config["tenant"]
+        tenant = self.config.get("tenant")
         return TapDynamicsFinanceAuthenticator.create_for_stream(self, tenant)
 
     @property
@@ -93,12 +98,18 @@ class TapDynamicsFinanceStream(RESTStream):
     
     @cached_property
     def all_schemas(self):
+        # Use tap-level caching if available
+        if hasattr(self._tap, '_cached_schemas'):
+            return self._tap._cached_schemas
+        
         all_schemas = {}
         try:
             for entity in self._tap.dynamics_metadata:
                 all_schemas[entity["@Name"]] = self.generate_schema(
                     entity["Property"]
                 )
+            # Cache at tap level for reuse across streams
+            self._tap._cached_schemas = all_schemas
         except Exception as e:
             raise Exception(e)
         return all_schemas

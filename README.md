@@ -1,22 +1,26 @@
 # tap-dynamics-finance
 
-`tap-dynamics-finance` is a Singer tap for TapDynamicsFinance.
+`tap-dynamics-finance` is a Singer tap for Microsoft Dynamics 365 Finance and Operations.
 
-Built with the [Meltano Tap SDK](https://sdk.meltano.com) for Singer Taps.
+Built with the Singer SDK for Singer Taps.
 
 ## Installation
-
-- [ ] `Developer TODO:` Update the below as needed to correctly describe the install procedure. For instance, if you do not have a PyPi repo, or if you want users to directly install from your git repo, you can modify this step as appropriate.
 
 ```bash
 pipx install tap-dynamics-finance
 ```
 
+Or install from source:
+
+```bash
+git clone https://github.com/your-repo/tap-dynamics-finance.git
+cd tap-dynamics-finance
+pip install -e .
+```
+
 ## Configuration
 
 ### Accepted Config Options
-
-- [ ] `Developer TODO:` Provide a list of config options accepted by the tap.
 
 A full list of supported settings and capabilities for this
 tap is available by running:
@@ -33,23 +37,49 @@ environment variable is set either in the terminal context or in the `.env` file
 
 ### Source Authentication and Authorization
 
-- [ ] `Developer TODO:` If your tap requires special access on the source system, or any special authentication requirements, provide those here.
+This tap requires OAuth2 authentication with Microsoft Dynamics 365 Finance and Operations. You'll need:
+
+- `client_id`: Your application client ID
+- `client_secret`: Your application client secret  
+- `tenant`: Your tenant ID
+- `subdomain`: Your Dynamics 365 Finance and Operations subdomain
+- `company`: (Optional) The company data area ID to filter data
+- `start_date`: (Optional) Start date for incremental replication
+- `discover_all_tables`: (Optional) Whether to discover all available tables
 
 ## Usage
 
-You can easily run `tap-dynamics-finance` by itself or in a pipeline using [Meltano](https://meltano.com/).
+You can easily run `tap-dynamics-finance` by itself or in a pipeline using any Singer-compatible orchestrator.
 
 ### Executing the Tap Directly
 
 ```bash
+# Check version
 tap-dynamics-finance --version
+
+# Get help
 tap-dynamics-finance --help
+
+# Discover available streams
 tap-dynamics-finance --config CONFIG --discover > ./catalog.json
+
+# Run the tap
+tap-dynamics-finance --config CONFIG --catalog ./catalog.json
+```
+
+### Using with Singer Targets
+
+This tap can be used with any Singer-compatible target. For example:
+
+```bash
+# With target-jsonl
+tap-dynamics-finance --config CONFIG --catalog ./catalog.json > data.txt
+
+# With target-postgres
+tap-dynamics-finance --config CONFIG --catalog ./catalog.json > data.txt
 ```
 
 ## Developer Resources
-
-- [ ] `Developer TODO:` As a first step, scan the entire project for the text "`TODO:`" and complete any recommended steps, deleting the "TODO" references once completed.
 
 ### Initialize your Development Environment
 
@@ -73,34 +103,26 @@ You can also test the `tap-dynamics-finance` CLI interface directly using `poetr
 poetry run tap-dynamics-finance --help
 ```
 
-### Testing with [Meltano](https://www.meltano.com)
-
-_**Note:** This tap will work in any Singer environment and does not require Meltano.
-Examples here are for convenience and to streamline end-to-end orchestration scenarios._
-
-Your project comes with a custom `meltano.yml` project file already created. Open the `meltano.yml` and follow any _"TODO"_ items listed in
-the file.
-
-Next, install Meltano (if you haven't already) and any needed plugins:
-
-```bash
-# Install meltano
-pipx install meltano
-# Initialize meltano within this directory
-cd tap-dynamics-finance
-meltano install
-```
-
-Now you can test and orchestrate using Meltano:
-
-```bash
-# Test invocation:
-meltano invoke tap-dynamics-finance --version
-# OR run a test `elt` pipeline:
-meltano elt tap-dynamics-finance target-jsonl
-```
-
 ### SDK Dev Guide
 
 See the [dev guide](https://sdk.meltano.com/en/latest/dev_guide.html) for more instructions on how to use the SDK to 
 develop your own taps and targets.
+
+## Available Streams
+
+This tap provides the following streams:
+
+- `customers` - Customer data
+- `products` - Product information
+- `vendors` - Vendor data
+- `accounts` - Chart of accounts
+- `departments` - Department information
+- `vendor_invoice_headers` - Vendor invoice headers
+- `vendor_invoice_lines` - Vendor invoice line items
+- `companies` - Company data
+- `products_v2` - Enhanced product information
+- `chart_of_accounts` - Chart of accounts details
+- `eco_res_categories` - Product categories
+- `tax_trans_bi_entities` - Tax transaction entities
+
+When `discover_all_tables` is enabled, the tap will also discover and create streams for all available tables in your Dynamics 365 Finance and Operations instance.

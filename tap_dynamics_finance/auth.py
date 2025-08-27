@@ -28,11 +28,18 @@ class TapDynamicsFinanceAuthenticator(OAuthAuthenticator, metaclass=SingletonMet
                 "grant_type": "refresh_token",
             }
         else:
+            # get subdomain
+            if self._config.get("subdomain"):
+                subdomain = self._config["subdomain"]
+            else:
+                subdomain = self._config.get("base_url").replace("https://", "").replace(".operations.dynamics.com", "")
+            
+            # return payload 
             return {
                 "client_id": self.config["client_id"],
                 "client_secret": self.config["client_secret"],
                 "grant_type": "client_credentials",
-                "resource": f"https://{self.config['subdomain']}.operations.dynamics.com",
+                "resource": f"https://{subdomain}.operations.dynamics.com",
             }
 
     def is_token_valid(self) -> bool:

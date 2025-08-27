@@ -75,7 +75,11 @@ class TapTapDynamicsFinance(Tap):
         if self.dynamics_metadata:
             return self.dynamics_metadata
         else:
-            url = f"https://{self.config['subdomain']}.operations.dynamics.com/data/$metadata"
+            url = f"https://{self.config['subdomain']}.operations.dynamics.com" if self.config.get("subdomain") else self.config.get("base_url")
+            if not url:
+                raise Exception(f"Either subdomain or base_url need to be provided")
+            
+            url = f"{url}/data/$metadata"
             metadata = requests.get(url=url)
             if metadata.status_code == 200:
                 metadata = xmltodict.parse(metadata.text)

@@ -118,12 +118,6 @@ class TapTapDynamicsFinance(Tap):
         
         for table in self.dynamics_metadata:
             table_name = table["@Name"]
-            # if one of the fixed streams ins using the table_name ignore
-            if table_name in fixed_stream_tables:
-                continue
-            
-            # make table name snake case and use as stream name
-            stream_name = to_snake_case(table_name)
             
             # get primary keys
             table_pks = table.get("Key", {}).get("PropertyRef", [])
@@ -139,10 +133,10 @@ class TapTapDynamicsFinance(Tap):
             
             # create stream
             yield type(
-                stream_name,
+                table_name,
                 (TapDynamicsFinanceStream,),
                 {
-                    "name": stream_name,
+                    "name": table_name,
                     "entity_name": table_name,
                     "primary_keys": primary_keys,
                     "replication_key": replication_key

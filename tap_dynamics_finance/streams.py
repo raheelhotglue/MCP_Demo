@@ -131,6 +131,6 @@ class TaxTransBiEntitiesStream(TapDynamicsFinanceStream):
     name = "vendor_transactions_entities"
     path = "/PUZVendTransTableEntity"
     primary_keys = ["PUZVendTransRecId", "Voucher", "AccountNum", "dataAreaId"]
-    replication_key = "LastSettleDate"
+    replication_key = "ModifiedDateTimeVendTrans"
     entity_name = "PUZVendTransTableEntity"
 

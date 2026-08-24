@@ -95,6 +95,38 @@ class CompaniesStream(TapDynamicsFinanceStream):
     entity_name = "Company"
 
 
+class FiscalPeriodsStream(TapDynamicsFinanceStream):
+    """Fiscal calendar period definitions with start and end dates."""
+
+    name = "fiscal_periods"
+    path = "/FiscalPeriods"
+    primary_keys = [
+        "Calendar",
+        "FiscalYear",
+        "StartDate",
+        "EndDate",
+        "PeriodName",
+    ]
+    replication_key = None
+    entity_name = "FiscalPeriod"
+
+
+class LedgerFiscalPeriodsStream(TapDynamicsFinanceStream):
+    """Ledger fiscal periods with open/closed status per legal entity."""
+
+    name = "ledger_fiscal_periods"
+    path = "/LedgerFiscalPeriodsV2"
+    primary_keys = [
+        "LedgerName",
+        "Calendar",
+        "YearName",
+        "PeriodName",
+        "LegalEntityId",
+    ]
+    replication_key = None
+    entity_name = "LedgerFiscalPeriodV2"
+
+
 class AccountsStream(TapDynamicsFinanceStream):
     """Define custom stream."""
 

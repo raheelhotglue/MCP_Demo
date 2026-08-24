@@ -123,6 +123,8 @@ This tap provides the following streams:
 - `products_v2` - Enhanced product information
 - `chart_of_accounts` - Chart of accounts details
 - `eco_res_categories` - Product categories
-- `tax_trans_bi_entities` - Tax transaction entities
+- `tax_entities` - Tax transaction entities
+- `fiscal_periods` - Fiscal calendar period definitions with start and end dates
+- `ledger_fiscal_periods` - Ledger fiscal periods with open/closed status per legal entity
 
 When `discover_all_tables` is enabled, the tap will also discover and create streams for all available tables in your Dynamics 365 Finance and Operations instance.

@@ -27,6 +27,7 @@ from tap_dynamics_finance.streams import (
     TaxTransBiEntitiesStream,
     FiscalPeriodsStream,
     LedgerFiscalPeriodsStream,
+    CustomerFinancialDetailsStream,
 )
 
 
@@ -45,6 +46,7 @@ STREAM_TYPES = [
     TaxTransBiEntitiesStream,
     FiscalPeriodsStream,
     LedgerFiscalPeriodsStream,
+    CustomerFinancialDetailsStream,
 ]
 
 

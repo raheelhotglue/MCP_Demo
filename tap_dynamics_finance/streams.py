@@ -127,6 +127,17 @@ class LedgerFiscalPeriodsStream(TapDynamicsFinanceStream):
     entity_name = "LedgerFiscalPeriodV2"
 
 
+class CustomerFinancialDetailsStream(TapDynamicsFinanceStream):
+    """Per-customer financial summary: amount due, aging buckets, credit limit,
+    open order and disputed balances (F&O entity CustAIAgedBalance)."""
+
+    name = "customerFinancialDetails"
+    path = "/CustAIAgedBalances"
+    primary_keys = ["dataAreaId", "CustAccount", "AgingPeriodDefinition"]
+    replication_key = None
+    entity_name = "CustAIAgedBalance"
+
+
 class AccountsStream(TapDynamicsFinanceStream):
     """Define custom stream."""
 
